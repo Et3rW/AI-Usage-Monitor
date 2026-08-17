@@ -1,0 +1,22 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sev-warning {
+  color: var(--warning);
+  background: var(--warning-weak);
+}
+.sev-critical {
+  color: var(--critical);
+  background: var(--critical-weak);
+}
+.sev-info {
+  color: var(--accent);
+  background: var(--accent-weak);
+}

@@ -1,0 +1,39 @@
+# Build artifacts
+build/
+dist/
+*.spec.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Env & secrets
+.env
+*.env
+!config.example.json
+# the credential store file itself (never commit real keys) — but NOT
+# credentials.py, the module that implements the store
+credentials.env
+credentials*.env
+
+# Local state
+.ai-usage-monitor/
+*.log
+_tcl/
+
+# 开发期侦察/内部材料 —— 不随开源发布
+recon/
+
+# 本机自定义配置(不提交)
+config.json
+
+# 前端源码目录内:依赖与构建产物(由 aum-fe-pi/.gitignore 排除,这里兜底)
+aum-fe-pi/node_modules/
+aum-fe-pi/dist/
+aum-fe-pi/shots/
+aum-fe-pi/TASK.md
+
+# IDE
+.vscode/
+.idea/

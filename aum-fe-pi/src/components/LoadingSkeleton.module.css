@@ -1,0 +1,53 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 220px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.name {
+  height: 16px;
+  width: 45%;
+}
+.badge {
+  height: 20px;
+  width: 64px;
+  border-radius: 999px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.barRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.barLabel {
+  height: 11px;
+  width: 30%;
+}
+.bar {
+  height: 8px;
+  border-radius: 4px;
+}
+.footer {
+  height: 11px;
+  width: 55%;
+}

@@ -1,0 +1,47 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.md {
+  font-size: 13px;
+  padding: 3px 10px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.tone-ok {
+  color: var(--ok);
+  background: var(--ok-weak);
+}
+.tone-warning {
+  color: var(--warning);
+  background: var(--warning-weak);
+}
+.tone-critical {
+  color: var(--critical);
+  background: var(--critical-weak);
+}
+.tone-neutral {
+  color: var(--neutral);
+  background: var(--neutral-weak);
+}
+.tone-muted {
+  color: var(--text-disabled);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+.tone-info {
+  color: var(--accent);
+  background: var(--accent-weak);
+}

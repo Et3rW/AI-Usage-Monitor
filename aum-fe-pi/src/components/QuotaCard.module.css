@@ -1,0 +1,151 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-card);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.title {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+.desc {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 420px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bigRow {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.big {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.tone-ok {
+  color: var(--text-primary);
+}
+.tone-warning {
+  color: var(--warning);
+}
+.tone-critical {
+  color: var(--critical);
+}
+.tone-neutral {
+  color: var(--neutral);
+}
+.bigLabel {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.gridItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.gridLabel {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+.gridValue {
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.usedLine {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.stateRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.official {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.foot {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.footItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.footLabel {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+.footValue {
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.source {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--critical-weak);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.errorLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--critical);
+}
+.errorText {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

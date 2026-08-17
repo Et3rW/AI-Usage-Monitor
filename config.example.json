@@ -1,0 +1,52 @@
+{
+  "providers": {
+    "opencode-go": {
+      "enabled": true,
+      "cache_ttl": 300,
+      "min_interval": 60,
+      "timeout": 15,
+      "max_retries": 3
+    },
+    "opencode-zen": {
+      "enabled": true,
+      "cache_ttl": 300,
+      "min_interval": 60,
+      "timeout": 15,
+      "max_retries": 3,
+      "balance_probe": true,
+      "balance_probe_interval": 21600
+    },
+    "deepseek": {
+      "enabled": false,
+      "cache_ttl": 300,
+      "min_interval": 60,
+      "timeout": 15,
+      "max_retries": 3
+    },
+    "openrouter": {
+      "enabled": false,
+      "cache_ttl": 300,
+      "min_interval": 60,
+      "timeout": 15,
+      "max_retries": 3
+    },
+    "moonshot": {
+      "enabled": false,
+      "cache_ttl": 300,
+      "min_interval": 60,
+      "timeout": 15,
+      "max_retries": 3
+    },
+    "codex": {
+      "enabled": false,
+      "cache_ttl": 300,
+      "min_interval": 60,
+      "timeout": 15,
+      "max_retries": 3
+    }
+  },
+  "gui": {
+    "refresh_interval": 300,
+    "auto_refresh": true
+  }
+}

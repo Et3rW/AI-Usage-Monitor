@@ -1,0 +1,91 @@
+/* ============ Design tokens ============ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-app: #f4f6f8;
+  --bg-panel: #ffffff;
+  --bg-elevated: #fafbfc;
+  --bg-hover: #eef1f5;
+  --bg-input: #ffffff;
+  --bg-sidebar: #f9fafb;
+
+  --border: #e3e7ec;
+  --border-strong: #cfd6de;
+  --border-focus: #5b8def;
+
+  --text-primary: #1b1f26;
+  --text-secondary: #58606c;
+  --text-tertiary: #87909c;
+  --text-disabled: #b6bdc7;
+
+  --accent: #2f6fdb;
+  --accent-weak: rgba(47, 111, 219, 0.1);
+  --accent-text: #2556a8;
+
+  --ok: #2e8b6d;
+  --ok-weak: rgba(46, 139, 109, 0.11);
+  --warning: #a2650f;
+  --warning-weak: rgba(162, 101, 15, 0.13);
+  --critical: #c23b2f;
+  --critical-weak: rgba(194, 59, 47, 0.11);
+  --neutral: #667085;
+  --neutral-weak: rgba(102, 112, 133, 0.1);
+
+  --shadow-app: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-pop: 0 6px 24px rgba(16, 24, 40, 0.12);
+
+  --radius: 10px;
+  --radius-sm: 7px;
+  --radius-xs: 5px;
+
+  --chart-grid: rgba(27, 31, 38, 0.08);
+  --chart-tick: #8a93a0;
+  --skeleton: #e6eaef;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-app: #131619;
+  --bg-panel: #1b1f24;
+  --bg-elevated: #20252b;
+  --bg-hover: #262c33;
+  --bg-input: #1e2329;
+  --bg-sidebar: #171a1e;
+
+  --border: #2a313a;
+  --border-strong: #39424e;
+  --border-focus: #6d9cf2;
+
+  --text-primary: #e8ebef;
+  --text-secondary: #a7b0bb;
+  --text-tertiary: #7c8694;
+  --text-disabled: #565f6b;
+
+  --accent: #5b8def;
+  --accent-weak: rgba(91, 141, 239, 0.16);
+  --accent-text: #9dbdf5;
+
+  --ok: #4cc48a;
+  --ok-weak: rgba(76, 196, 138, 0.14);
+  --warning: #e0a63c;
+  --warning-weak: rgba(224, 166, 60, 0.15);
+  --critical: #ea6a5f;
+  --critical-weak: rgba(234, 106, 95, 0.14);
+  --neutral: #97a1ae;
+  --neutral-weak: rgba(151, 161, 174, 0.12);
+
+  --shadow-app: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.5);
+
+  --radius: 10px;
+  --radius-sm: 7px;
+  --radius-xs: 5px;
+
+  --chart-grid: rgba(255, 255, 255, 0.09);
+  --chart-tick: #6f7a88;
+  --skeleton: #252b32;
+}
