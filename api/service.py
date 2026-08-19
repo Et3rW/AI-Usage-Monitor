@@ -125,6 +125,11 @@ class AUMService:
         while not self._stop.is_set():
             try:
                 self.refresh()
+            except RefreshBusy:
+                # A manual refresh (POST /api/refresh) or an earlier wake
+                # is already running — skip this cycle silently instead of
+                # spamming ERROR traces for an expected overlap.
+                log.debug("refresh already running — skipping cycle")
             except Exception:  # noqa: BLE001 - loop must never die
                 log.exception("background refresh failed")
             try:

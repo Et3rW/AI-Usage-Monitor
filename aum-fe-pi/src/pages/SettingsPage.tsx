@@ -5,6 +5,12 @@ import { useOverviewStore } from '../stores/overviewStore'
 import { reloadAfterSettingsSave } from '../stores/app'
 import { describeError } from '../utils/errors'
 import { ApiError } from '../api/client'
+import {
+  addAccount as apiAddAccount,
+  clearAccountCredential,
+  getCredentialStatus,
+  setAccountCredential,
+} from '../api/endpoints'
 import { resourceLabelKey } from '../utils/format'
 import { displayNameOf } from '../utils/status'
 import { Toggle } from '../components/Toggle'
@@ -66,12 +72,32 @@ export function SettingsPage() {
   const [addProvider, setAddProvider] = useState('')
   const [addId, setAddId] = useState('')
   const [addName, setAddName] = useState('')
+  const [addKey, setAddKey] = useState('')
   const [addErrors, setAddErrors] = useState<Record<string, string>>({})
+  const [adding, setAdding] = useState(false)
+
+  // provider|account_id -> has_credential (from GET /api/accounts/credentials)
+  const [creds, setCreds] = useState<Record<string, boolean>>({})
+  const [credBusy, setCredBusy] = useState<string | null>(null)
+
+  const credKey = (a: AccountSetting) => `${a.provider}|${a.id}`
+
+  const reloadCreds = async () => {
+    try {
+      const data = await getCredentialStatus()
+      const next: Record<string, boolean> = {}
+      for (const c of data.accounts ?? []) next[`${c.provider}|${c.account_id}`] = c.has_credential
+      setCreds(next)
+    } catch {
+      // credential status is auxiliary — leave the map empty on failure
+    }
+  }
 
   useEffect(() => {
     if (!form && settings) {
       setForm(fromSettings(settings))
       setAccounts(settings.accounts ?? [])
+      void reloadCreds()
     }
   }, [settings, form])
 
@@ -118,7 +144,6 @@ export function SettingsPage() {
       const seen = new Set<string>()
       accounts.forEach((a, i) => {
         if (!a.id.trim()) errs[`acc.${i}.id`] = t('acct.err.idEmpty')
-        if (!a.name.trim()) errs[`acc.${i}.name`] = t('acct.err.nameEmpty')
         const key = `${a.provider}:${a.id.trim()}`
         if (seen.has(key)) errs[`acc.${i}.dup`] = t('acct.err.dup')
         seen.add(key)
@@ -177,11 +202,9 @@ export function SettingsPage() {
   }
 
   // ---------- account ops ----------
-  const addAccount = () => {
+  const addAccount = async () => {
     const errs: Record<string, string> = {}
     if (!addProvider) errs.provider = t('acct.err.invalidProvider')
-    if (!addId.trim()) errs.id = t('acct.err.idEmpty')
-    if (!addName.trim()) errs.name = t('acct.err.nameEmpty')
     if (
       addProvider &&
       accounts.some((a) => a.provider === addProvider && a.id === addId.trim())
@@ -191,15 +214,74 @@ export function SettingsPage() {
     setAddErrors(errs)
     if (Object.keys(errs).length > 0) return
 
-    setAccounts((prev) => [
-      ...prev,
-      { provider: addProvider, id: addId.trim(), name: addName.trim(), enabled: true },
-    ])
-    setAccountsTouched(true)
-    setAddId('')
-    setAddName('')
-    const next = availableProviders.filter((p) => p !== addProvider)
-    setAddProvider(next[0] ?? '')
+    // id/name are optional: leave them empty and the backend falls back to
+    // "main" / the provider display name.
+    setAdding(true)
+    try {
+      const added = await apiAddAccount({
+        provider: addProvider,
+        id: addId.trim() || undefined,
+        name: addName.trim() || undefined,
+        enabled: true,
+        credential: addKey,
+      })
+      const row: AccountSetting = {
+        provider: added.provider,
+        id: added.account_id,
+        name: added.name,
+        enabled: added.enabled,
+      }
+      setAccounts((prev) => [...prev, row])
+      setAccountsTouched(true)
+      setCreds((prev) => ({ ...prev, [credKey(row)]: added.has_credential }))
+      setAddId('')
+      setAddName('')
+      setAddKey('')
+      setAddErrors({})
+      showToast(t('acct.added'))
+      const next = availableProviders.filter((p) => p !== addProvider)
+      setAddProvider(next[0] ?? '')
+      await reloadAfterSettingsSave()
+    } catch (e) {
+      setAddErrors({ add: describeError(e, t) })
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  const setCred = async (a: AccountSetting) => {
+    const key = credKey(a)
+    if (credBusy) return
+    const value = window.prompt(t('acct.credPrompt', { name: a.name, provider: a.provider, id: a.id }))
+    if (value === null) return
+    const trimmed = value.trim()
+    if (!trimmed) return
+    setCredBusy(key)
+    try {
+      const res = await setAccountCredential(a.provider, a.id, trimmed)
+      setCreds((prev) => ({ ...prev, [key]: res.has_credential }))
+      showToast(t('acct.credSaved'))
+    } catch (e) {
+      showToast(describeError(e, t))
+    } finally {
+      setCredBusy(null)
+    }
+  }
+
+  const clearCred = async (a: AccountSetting) => {
+    const key = credKey(a)
+    if (credBusy) return
+    if (!window.confirm(t('acct.credClearConfirm', { name: a.name, provider: a.provider, id: a.id }))) return
+    setCredBusy(key)
+    try {
+      const res = await clearAccountCredential(a.provider, a.id)
+      setCreds((prev) => ({ ...prev, [key]: res.has_credential }))
+      showToast(t('acct.credCleared'))
+    } catch (e) {
+      showToast(describeError(e, t))
+    } finally {
+      setCredBusy(null)
+    }
   }
 
   const removeAccount = (a: AccountSetting) => {
@@ -454,6 +536,22 @@ export function SettingsPage() {
                   <span className="mono">{a.provider} · {a.id}</span>
                 </div>
                 <div className={styles.accountOps}>
+                  <span
+                    className={`${styles.credBadge} ${
+                      creds[credKey(a)] ? styles.credSet : styles.credMissing
+                    }`}
+                  >
+                    {creds[credKey(a)] ? t('acct.credSet') : t('acct.credMissing')}
+                  </span>
+                  <button
+                    className="btn"
+                    style={{ padding: '6px 9px' }}
+                    disabled={credBusy !== null}
+                    onClick={() => void (creds[credKey(a)] ? clearCred(a) : setCred(a))}
+                    title={creds[credKey(a)] ? t('acct.credClearBtn') : t('acct.credSetBtn')}
+                  >
+                    {creds[credKey(a)] ? t('acct.credClearBtn') : t('acct.credSetBtn')}
+                  </button>
                   <input
                     className="text-input"
                     style={{ width: 160 }}
@@ -505,7 +603,15 @@ export function SettingsPage() {
                   className={`text-input ${addErrors.provider ? 'is-invalid' : ''}`}
                   style={{ width: 190 }}
                   value={addProvider}
-                  onChange={(e) => setAddProvider(e.target.value)}
+                  onChange={(e) => {
+                    const p = e.target.value
+                    setAddProvider(p)
+                    // Pre-fill id/name with the provider display name; the
+                    // user can still edit either field.
+                    const display = p ? (metas?.[p]?.name ?? p) : ''
+                    setAddId(display)
+                    setAddName(display)
+                  }}
                 >
                   <option value="">{t('acct.provider')}…</option>
                   {availableProviders.map((p) => (
@@ -528,8 +634,16 @@ export function SettingsPage() {
                   value={addName}
                   onChange={(e) => setAddName(e.target.value)}
                 />
-                <button className="btn" onClick={addAccount}>
-                  {t('acct.add')}
+                <input
+                  className="text-input"
+                  style={{ width: 260 }}
+                  type="password"
+                  placeholder={t('acct.key')}
+                  value={addKey}
+                  onChange={(e) => setAddKey(e.target.value)}
+                />
+                <button className="btn" onClick={() => void addAccount()} disabled={adding}>
+                  {adding ? t('settings.saving') : t('acct.add')}
                 </button>
               </div>
             )}

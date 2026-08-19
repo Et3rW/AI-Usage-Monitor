@@ -17,6 +17,7 @@ from .deepseek import DeepSeekProvider
 from .moonshot import MoonshotProvider
 from .opencode_go import OpenCodeGoProvider
 from .opencode_zen import OpenCodeZenProvider
+from .openai import OpenAIProvider
 from .openrouter import OpenRouterProvider
 
 PROVIDER_CLASSES: tuple[type[Provider], ...] = (
@@ -26,6 +27,7 @@ PROVIDER_CLASSES: tuple[type[Provider], ...] = (
     OpenRouterProvider,
     MoonshotProvider,
     CodexProvider,
+    OpenAIProvider,
 )
 
 

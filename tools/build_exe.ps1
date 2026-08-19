@@ -9,7 +9,7 @@
 # 说明:
 # * 前端产物默认取 <repo>\web\(已提交;由 aum-fe-pi 的 dist 复制而来,
 #   且 API 请求已改为同源相对路径)。加 -RefreshWeb 会从
-#   ..\aum-fe-pi\dist 重新复制并打同源补丁。
+#   <repo>\aum-fe-pi\dist 重新复制并打同源补丁。
 # * PyInstaller 6.22 与 hooks-contrib 以 wheel 形式离线存放在
 #   tools\pyi-wheels\(本机无外网时也能构建);构建时解压到 build\pyi-vendor
 #   并加入 PYTHONPATH,无需 pip install。有外网的机器可直接
@@ -29,7 +29,7 @@ Write-Host "    root: $root"
 
 # ---------- 1. 同步前端产物到 web/ ----------
 if ($RefreshWeb) {
-    $dist = Join-Path (Split-Path -Parent $root) 'aum-fe-pi\dist'
+    $dist = Join-Path $root 'aum-fe-pi\dist'
     if (-not (Test-Path (Join-Path $dist 'index.html'))) {
         throw "frontend dist not found: $dist (run the Pi frontend build first)"
     }

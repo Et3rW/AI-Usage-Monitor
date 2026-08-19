@@ -10,4 +10,4 @@ over a JSON REST API.  No UI code lives here.
 See README_API.md for startup and the full API reference.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"

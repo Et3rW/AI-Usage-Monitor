@@ -56,8 +56,8 @@ class AddAccountBody(BaseModel):
     model_config = {"extra": "forbid"}
 
     provider: str = Field(min_length=1, max_length=64)
-    id: str = Field(min_length=1, max_length=64)
-    name: str | None = None
+    id: str | None = Field(default=None, max_length=64)
+    name: str | None = Field(default=None, max_length=64)
     enabled: bool = True
     credential: str | None = None
 
@@ -69,12 +69,14 @@ class SetCredentialBody(BaseModel):
 @router.post("")
 def add_account(body: AddAccountBody,
                 service: AUMService = Depends(get_service)):
-    """Add one account (optionally with its key) and rebuild providers."""
+    """Add one account (optionally with its key) and rebuild providers.
+
+    ``id`` and ``name`` are optional: an empty id defaults to ``main`` (the
+    conventional single-account id) and an empty name falls back to the
+    provider's display name — the id/name fields carry no meaning for most
+    providers, so requiring them only added friction.
+    """
     settings = service.settings
-    name = (body.name or body.id).strip() or body.provider
-    # Only registered providers may be added — an unknown provider id would
-    # produce a stuck account that can never be monitored (root cause of the
-    # stray "openai" account in user settings).
     from usage_monitor.providers import provider_info
     if body.provider not in provider_info():
         raise ApiError(
@@ -82,23 +84,28 @@ def add_account(body: AddAccountBody,
             f"unknown provider '{body.provider}' — supported: "
             f"{', '.join(sorted(provider_info()))}",
             {"provider": body.provider})
-    if not settings.add_account(body.provider, body.id, name, body.enabled):
+    from usage_monitor.settings import _normalize_account_id
+    raw_id = (body.id or "").strip()
+    account_id = _normalize_account_id(raw_id) or "main"
+    provider_display = provider_info()[body.provider].get("name") or body.provider
+    name = (body.name or "").strip() or account_id or provider_display
+    if not settings.add_account(body.provider, account_id, name, body.enabled):
         raise ApiError(
             400, "VALIDATION_ERROR",
-            f"invalid or duplicate account '{body.provider}/{body.id}'",
-            {"provider": body.provider, "id": body.id})
+            f"invalid or duplicate account '{body.provider}/{account_id}'",
+            {"provider": body.provider, "id": account_id})
     if body.credential and body.credential.strip():
-        if not set_credential(credential_key(body.provider, body.id),
+        if not set_credential(credential_key(body.provider, account_id),
                               body.credential):
             # Roll the account back so the UI never shows a half-added state.
-            settings.remove_account(body.provider, body.id)
+            settings.remove_account(body.provider, account_id)
             raise ApiError(500, "CREDENTIAL_STORE_ERROR",
                            "credential store write failed")
     service.rebuild()
     service.request_refresh()
     return ok({
         "provider": body.provider,
-        "account_id": body.id,
+        "account_id": account_id,
         "name": name,
         "enabled": body.enabled,
         "has_credential": bool(body.credential and body.credential.strip()),

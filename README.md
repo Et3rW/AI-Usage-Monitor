@@ -14,8 +14,8 @@ AI Usage Monitor 是一款本地优先的 Windows 桌面应用，将 React 仪�
   现代 React 仪表盘，包含总览、服务、统计、预警、设置、帮助和账户页面。
 - Windows system-tray resident mode with status preview, refresh, settings, and exit actions.
   Windows 系统托盘常驻，支持状态预览、刷新、设置和退出。
-- OpenCode Go, OpenCode Zen, ChatGPT Codex, DeepSeek, OpenRouter, and Moonshot/Kimi providers.
-  支持 OpenCode Go、OpenCode Zen、ChatGPT Codex、DeepSeek、OpenRouter 和 Moonshot/Kimi。
+- OpenCode Go, OpenCode Zen, ChatGPT Codex, DeepSeek, OpenRouter, Moonshot/Kimi, and OpenAI providers.
+  支持 OpenCode Go、OpenCode Zen、ChatGPT Codex、DeepSeek、OpenRouter、Moonshot/Kimi 和 OpenAI。
 - Multiple accounts per provider, with independent status and credentials.
   每个服务支持多个账户，状态和凭据彼此独立。
 - Threshold-based alerts with Windows notifications and recovery suppression.
@@ -41,6 +41,7 @@ AI Usage Monitor 是一款本地优先的 Windows 桌面应用，将 React 仪�
 | DeepSeek | Account balance in CNY / 人民币余额 |
 | OpenRouter | Remaining monthly credits / 当月剩余 Credits |
 | Moonshot / Kimi | Account balance in CNY / 人民币余额 |
+| OpenAI | Account balance in USD (platform session key) / 美元余额（平台会话密钥） |
 
 ## Architecture / 架构
 

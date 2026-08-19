@@ -228,15 +228,20 @@ def _window_visible(hwnd: int) -> bool:
 def _window_control(action: str, payload: str | None = None) -> bool:
     """Drive the open desktop window from tray threads.
 
-    Primary path: Win32 window messages (works regardless of the embedded
-    webview implementation).  Falls back to the pywebview/ctypes APIs only
-    for navigation, which Win32 cannot express.
+    Primary path: pywebview's own API when the window was created by
+    pywebview — a Win32 ``ShowWindow`` cannot reliably restore a window
+    that pywebview hid with ``form.Hide()`` (the two mechanisms disagree
+    about the .NET visible state and the failure is silent, which is the
+    tray "账户与凭据" navigation bug).  Falls back to Win32 window
+    messages / ctypes APIs, which keep working regardless of the embedded
+    webview implementation; navigation itself uses pywebview first.
     """
     hwnd = _find_window_hwnd()
     if action == "navigate" and payload:
         if _wv_window is not None:
             try:
                 _wv_window.load_url(payload)
+                log.info("tray: navigated window to %s", payload)
                 return True
             except Exception as exc:  # noqa: BLE001 - try the next path
                 log.warning("pywebview load_url failed: %s", exc)
@@ -268,6 +273,26 @@ def _window_control(action: str, payload: str | None = None) -> bool:
             return True
         return False
     if action in ("show", "hide", "toggle"):
+        # pywebview owns the window (see docstring): hide-to-tray uses
+        # form.Hide(), so re-showing must go through the same API.
+        if _wv_window is not None:
+            try:
+                if action == "toggle":
+                    if _find_window_hwnd() is not None:
+                        _wv_window.hide()
+                        action = "hide"
+                    else:
+                        _wv_window.show()
+                        action = "show"
+                elif action == "show":
+                    _wv_window.show()
+                elif action == "hide":
+                    _wv_window.hide()
+                log.info("tray: window %s via pywebview", action)
+                return True
+            except Exception as exc:  # noqa: BLE001 - fall back to Win32
+                log.warning("pywebview %s failed (%s) — Win32 fallback",
+                            action, exc)
         # Re-find with include_hidden: after close-to-tray the window is
         # hidden, so the visible-only lookup would never find it and the
         # user could not reopen the panel from the tray.
@@ -289,6 +314,18 @@ def _window_control(action: str, payload: str | None = None) -> bool:
     else:
         return False
     return True
+
+
+def _navigate_or_fallback(cmd: str, url: str) -> None:
+    """Navigate the desktop window to ``url``; open the default browser if
+    the window is not available (so a tray menu click always reacts)."""
+    if _window_control("navigate", url):
+        return
+    log.warning("tray %r: navigation to %s failed — opening browser", cmd, url)
+    try:
+        webbrowser.open(url)
+    except Exception as exc:  # noqa: BLE001 - tray must survive
+        log.warning("tray %r: browser fallback failed: %s", cmd, exc)
 
 
 # -- quick-view mini window ----------------------------------------------
@@ -568,7 +605,7 @@ def _open_desktop_window(base_url: str) -> bool:
     global _wv_window
 
     def _run_pywebview() -> bool:
-        global _mini_window
+        global _wv_window, _mini_window
         try:
             import webview  # pywebview -> Edge WebView2 native window
         except Exception as exc:  # noqa: BLE001 - fallback path
@@ -773,13 +810,13 @@ def main(argv: list[str] | None = None) -> int:
                             if tray is not None:
                                 tray.update_now()
                     elif cmd == "settings":
-                        # show the main window first so the navigation is
-                        # visible even when it was hidden to the tray
+                        # The in-app settings page holds the full account &
+                        # credential management (add-account form with API
+                        # key, credential badges, set/clear buttons), so the
+                        # tray only needs this one navigation target — the
+                        # old standalone setup page was removed.
                         _window_control("show")
-                        _window_control("navigate", f"{base_url}/settings")
-                    elif cmd == "setup":
-                        _window_control("show")
-                        _window_control("navigate", f"{base_url}/setup.html")
+                        _navigate_or_fallback(cmd, f"{base_url}/#/settings")
                     elif cmd == "quit":
                         _handle_quit()
                 except Exception as exc:  # noqa: BLE001 - tray must survive

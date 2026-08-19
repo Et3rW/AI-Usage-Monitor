@@ -1,6 +1,9 @@
 import { request } from './client'
 import type {
+  AccountsCredentialsData,
+  AddedAccount,
   AlertsData,
+  CredentialMutationResult,
   HealthData,
   ProvidersData,
   RefreshResult,
@@ -51,4 +54,61 @@ export function getProviders(): Promise<ProvidersData> {
  */
 export function postRefresh(): Promise<RefreshResult> {
   return request<RefreshResult>('/api/refresh', { method: 'POST', timeoutMs: 120_000 })
+}
+
+// ---- accounts & credentials (desktop "账户与凭据" capability in the web UI) ----
+
+/** GET /api/accounts/credentials — per-account credential presence (booleans only). */
+export function getCredentialStatus(): Promise<AccountsCredentialsData> {
+  return request<AccountsCredentialsData>('/api/accounts/credentials', { timeoutMs: 10_000 })
+}
+
+/**
+ * POST /api/accounts — add an account, optionally storing its API key into
+ * the local credential store in one step.  `id`/`name` are optional: omit
+ * them (or pass undefined) and the backend falls back to "main" / the
+ * provider display name.  Pass `credential: undefined` (or omit it) to add
+ * the account without a key.
+ */
+export function addAccount(body: {
+  provider: string
+  id?: string
+  name?: string
+  enabled?: boolean
+  credential?: string
+}): Promise<AddedAccount> {
+  return request<AddedAccount>('/api/accounts', {
+    method: 'POST',
+    body: {
+      provider: body.provider,
+      id: body.id || undefined,
+      name: body.name || undefined,
+      enabled: body.enabled ?? true,
+      credential: body.credential?.trim() ? body.credential.trim() : undefined,
+    },
+    timeoutMs: 10_000,
+  })
+}
+
+/** PUT /api/accounts/{provider}/{account_id}/credential — store an API key. */
+export function setAccountCredential(
+  provider: string,
+  accountId: string,
+  value: string,
+): Promise<CredentialMutationResult> {
+  return request<CredentialMutationResult>(
+    `/api/accounts/${encodeURIComponent(provider)}/${encodeURIComponent(accountId)}/credential`,
+    { method: 'PUT', body: { value }, timeoutMs: 10_000 },
+  )
+}
+
+/** DELETE /api/accounts/{provider}/{account_id}/credential — clear the stored key. */
+export function clearAccountCredential(
+  provider: string,
+  accountId: string,
+): Promise<CredentialMutationResult> {
+  return request<CredentialMutationResult>(
+    `/api/accounts/${encodeURIComponent(provider)}/${encodeURIComponent(accountId)}/credential`,
+    { method: 'DELETE', timeoutMs: 10_000 },
+  )
 }

@@ -190,9 +190,9 @@ class ServicesTest(ApiTestBase):
         self.post("/api/refresh")
         data = self.assert_envelope_ok(self.get("/api/services"))
         services = data["services"]
-        # 6 registered providers; opencode-go + opencode-zen enabled by
+        # 7 registered providers; opencode-go + opencode-zen enabled by
         # default, the rest opt-in.
-        self.assertEqual(len(services), 6)
+        self.assertEqual(len(services), 7)
         by_id = {s["provider"]: s for s in services}
         self.assertEqual(by_id["opencode-go"]["enabled"], True)
         self.assertEqual(by_id["deepseek"]["enabled"], False)
@@ -231,15 +231,15 @@ class StatisticsTest(ApiTestBase):
         self.post("/api/refresh")
         data = self.assert_envelope_ok(self.get("/api/statistics"))
         summary = data["summary"]
-        self.assertEqual(summary["services_registered"], 6)
+        self.assertEqual(summary["services_registered"], 7)
         self.assertEqual(summary["services_enabled"], 2)
         self.assertEqual(summary["provider_failures"], 2)
         self.assertEqual(summary["records_total"], 0)
         self.assertEqual(summary["service_status"]["error"], 2)
-        self.assertEqual(summary["service_status"]["disabled"], 4)
+        self.assertEqual(summary["service_status"]["disabled"], 5)
         self.assertIn("worst_remaining_percent", data["usage"])
         self.assertIn("lowest_balance", data["usage"])
-        self.assertEqual(len(data["by_provider"]), 6)
+        self.assertEqual(len(data["by_provider"]), 7)
 
     def test_statistics_with_records(self):
         service = self.app.state.service

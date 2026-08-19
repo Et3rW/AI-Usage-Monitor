@@ -125,6 +125,33 @@ export interface AccountSetting {
   enabled: boolean
 }
 
+/** Per-account credential presence from GET /api/accounts/credentials. */
+export interface AccountCredentialStatus {
+  provider: string
+  account_id: string
+  has_credential: boolean
+}
+
+export interface AccountsCredentialsData {
+  accounts: AccountCredentialStatus[]
+}
+
+/** Result of adding an account via POST /api/accounts. */
+export interface AddedAccount {
+  provider: string
+  account_id: string
+  name: string
+  enabled: boolean
+  has_credential: boolean
+}
+
+/** Result of setting/clearing a credential via /api/accounts/.../credential. */
+export interface CredentialMutationResult {
+  provider: string
+  account_id: string
+  has_credential: boolean
+}
+
 export type Language = 'zh' | 'en'
 export type ThemePref = 'dark' | 'light' | 'system'
 export type DisplayMode = 'bar' | 'percent'

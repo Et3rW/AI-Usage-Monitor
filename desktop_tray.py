@@ -88,7 +88,6 @@ _LBL_ACTIVATE = "打开 / 隐藏窗口 (Open / Hide)"
 _LBL_SHOW = "显示窗口 (Show)"
 _LBL_REFRESH = "刷新 (Refresh now)"
 _LBL_SETTINGS = "设置 (Settings)"
-_LBL_SETUP = "账户与凭据 (Accounts & credentials)"
 _LBL_QUIT = "退出 (Quit)"
 
 
@@ -129,8 +128,6 @@ class DesktopTray:
                                  lambda icon, item: self._on_command("refresh")),
                 pystray.MenuItem(_LBL_SETTINGS,
                                  lambda icon, item: self._on_command("settings")),
-                pystray.MenuItem(_LBL_SETUP,
-                                 lambda icon, item: self._on_command("setup")),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem(_LBL_QUIT,
                                  lambda icon, item: self._on_command("quit")),
@@ -207,8 +204,6 @@ class DesktopTray:
                              lambda icon, item: self._on_command("refresh")),
             pystray.MenuItem(_LBL_SETTINGS,
                              lambda icon, item: self._on_command("settings")),
-            pystray.MenuItem(_LBL_SETUP,
-                             lambda icon, item: self._on_command("setup")),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem(_LBL_QUIT,
                              lambda icon, item: self._on_command("quit")),

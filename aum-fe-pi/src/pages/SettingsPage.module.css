@@ -133,6 +133,23 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+.credBadge {
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  white-space: nowrap;
+}
+.credSet {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.credMissing {
+  color: var(--warning);
+  border-color: var(--warning);
+}
 .enableLabel {
   display: inline-flex;
   align-items: center;
